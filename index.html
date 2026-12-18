@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Epoch Road · Перевал</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
+body{margin:0;background:#18383c;color:#fff4d6;font: bold 16px system-ui;overflow:hidden}
+canvas{position:absolute;width:100%;height:100%}
+header,footer{position:fixed;display:flex;align-items:center;inset: max(16px,env(safe-area-inset-top)) max(5%,env(safe-area-inset-right)) auto max(5%,env(safe-area-inset-left));gap:12px}
+header{color:#17363a}
+strong{font:italic 1000 clamp(19px,3vw,38px)/1 Arial;letter-spacing:-1px}
+small{display:block;font-size:10px;letter-spacing:2px;margin-top:6px}
+output{margin-left:auto;font:900 clamp(20px,3vw,34px) system-ui;font-variant-numeric:tabular-nums}
+span{font-size:13px}
+button{cursor:pointer;color:inherit;border:2px solid currentColor;border-radius:18px;font:bold 17px system-ui;background:#17383b;width:clamp(122px,20vw,205px);height:clamp(58px,11vh,86px);box-shadow:0 5px #10282c}
+#reset{width:44px;height:44px;background:transparent;border-radius:50%;box-shadow:none;font-size:23px}
+footer{top:auto;bottom:max(24px,env(safe-area-inset-bottom));justify-content:space-between}
+#gas{background:#ffaf43;color:#192e30;border-color:#ffd78b}
+button.on,button:active{transform:translateY(4px);filter:brightness(1.35);box-shadow:none}
+@media(max-width:600px){header{flex-wrap:wrap}section{width:75%}#reset{position:absolute;right:0;top:0}output{margin:0}}
+
+#panel, #result, #signal{position:fixed;left:50%;transform:translateX(-50%);background:#142e36ed;border-radius:16px;text-align:center}
+#panel{top:18px;width:min(30vw,340px);padding:9px 15px;font-size:13px}
+#stats{display:flex;justify-content:space-between}
+#track{height:8px;background:#49616a;margin-top:6px;border-radius:6px;overflow:hidden}
+#coal{height:100%;background:#ffb447}
+#signal{top:23%;padding:8px 14px;font-size:15px;white-space:nowrap}
+#signal:empty{display:none}
+
+#garage{position:fixed;top:91px;left:5%;width:auto;padding:0 16px;height:42px;font-size:14px;border-radius:12px;border-color:#19383c;box-shadow:none;color:#ffcb71}
+@media(max-width:950px){#panel{top:98px;width:min(90%,380px)}#signal{top:160px}#garage{top:160px}#garage:not([hidden])~#signal{display:none}}
+@media(max-height:580px){#panel{top:64px;left:5%;transform:none;width:212px;padding:5px 10px}#signal,#garage{top:66px;left:auto;right:5%;transform:none;font-size:12px}}
+body:has(#result:not([hidden])) :is(header,footer,#panel,#signal,#garage){visibility:hidden}
+#result{top:50%;left:69%;transform:translate(-50%,-50%);width:min(430px,55%);padding:22px;text-align:left;background:#122e35fa;box-shadow:0 12px 35px #142e3650;border:1px solid #ffffff40;max-height:96dvh;overflow:auto;touch-action:pan-y}
+#result *{touch-action:pan-y}
+#result small{color:#92d8cf;margin:0}
+#result h2{font-size:clamp(22px,3vw,30px);margin:12px 0 4px}
+#result p{font-size:14px;margin:4px 0 14px}
+#result button{width:100%;font-size:16px;height:48px;border-radius:12px;box-shadow:none}
+#account,#income:not([hidden]),.item{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#balance,#income b{color:#ffbf54}
+#income{border-top:1px solid #ffffff33;padding:10px 0;font-size:14px}
+#part{padding:14px;background:#24474c;border-radius:12px;margin:5px 0 14px}
+.item b{font-size:17px}
+.item em{font-style:normal;color:#9be5cb}
+#part p{color:#d0e7df;font-weight:500;margin-bottom:12px}
+#buy{background:#ffb64c;color:#172f36;border:0}
+#buy:disabled{background:#18353b;color:#b2d1cd;cursor:default}
+#again{background:#fff0c8;color:#142e36}
+@media(max-width:760px){#result{left:50%;width:min(94%,430px);padding:16px}}
+@media(max-height:480px){#result{padding:10px 16px;width:min(94%,420px)}#result h2,#result p,#part{margin:3px 0}#part,#income{padding:6px}#result button{height:40px}}
+
+.jet header{color:#e2f9ff}
+.jet #panel,.jet #garage,.jet #signal{background:#101432ee;color:#8dffff;border:1px solid #47788f}
+.jet #gas,#boost,#switch{background:#6ef8ff;border-color:#bbfeff;color:#111433}
+#boost:disabled{background:#232948;color:#a1b2da;border-color:#42537d}
+#switch{margin:4px 0 12px}
+.jet footer button{width:min(29vw,200px);font-size:clamp(12px,3.5vw,17px);padding:2px}
+.jet #signal{top:16%}
+@media(max-width:950px){.jet #signal{top:155px}}
+@media(max-height:580px){.jet #signal{top:66px}}
+@media(max-height:480px){#switch{margin:2px 0}}
+@media(max-width:950px) and (min-height:581px){.jet #garage:not([hidden])~#signal:not(:empty){display:block;top:214px;font-size:13px}}
+
+#orbit{background:#84ffe0;color:#122e35;margin-bottom:10px}
+.ship footer button{width:min(38vw,200px)}
+.ship #signal{font-size:14px}
+.cinema :is(header,footer,#garage,#panel,#signal){visibility:hidden}
+#skip{position:fixed;bottom:5%;right:5%;height:44px;font-size:14px}
+@media(max-width:460px){header small{letter-spacing:1px}}
+[hidden]{display:none!important}
+body:has(#menu:not([hidden])) :is(header,footer,#garage,#signal,#panel,#skip){visibility:hidden}
+#menu{position:fixed;inset:0;color:#fff4d6;--accent:#ffb34d}
+#menu .brand{position:absolute;left:7%;top:11%;width:43%}
+#menu small{color:var(--accent);font-weight:900;letter-spacing:3px;font-size:clamp(10px,1vw,15px)}
+#menu h1{font:italic 1000 min(10vw,17vh)/.81 Arial;letter-spacing:-.07em;margin:3vh 0 0;text-shadow:0 .045em #0a1f2c}
+#menu h1 i{display:block;color:var(--accent)}
+#menu .actions{position:absolute;left:7%;bottom:25%;display:flex;gap:14px}
+#menu button{height:clamp(48px,8vh,64px);width:auto;padding:0 26px;border-radius:12px;box-shadow:none;font-size:17px;background:#112837c9;border:1px solid #779096}
+#menu #play{background:var(--accent);color:#10232b;border:0;min-width:160px}
+#menu nav{position:absolute;left:7%;width:86%;bottom:max(6%,env(safe-area-inset-bottom));display:flex;gap:12px}
+#menu nav button{flex:1;text-align:left;border-radius:10px;background:#0c202c;border:1px solid #43606a;height:clamp(55px,12vh,90px);padding:0 2vw;color:#d7f3f4}
+#menu nav button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 4px 0 var(--accent);color:var(--accent);background:#203644}
+#menu nav button:disabled{color:#93aab6;cursor:default}
+#menu nav b{display:block;font-size:11px;letter-spacing:1px;margin-bottom:5px}
+#menu nav span{font-size:clamp(14px,1.6vw,21px)}
+#menu #rule{font-size:15px;line-height:1.4;font-weight:600;margin:2.6vh 0 0}
+#result{background:linear-gradient(150deg,#193d46,#0c212d);border-radius:20px;border-color:#70909580;padding:24px;box-shadow:0 16px 55px #06111e99}
+#result #balance{background:#0c1f29;padding:7px 13px;border-radius:20px;font-size:15px}
+#result #home{height:44px;border:0;background:transparent;color:#ace0df;font-size:14px;margin:5px 0 -10px}
+#result h2{letter-spacing:-.7px}
+#result #details{color:#c5dcdf;font-weight:500}
+#result #part{border:1px solid #49757a;background:#193e48}
+#result #part.installed{border-color:#6eddb9}
+#distance{height:7px;overflow:hidden;border-radius:6px;background:#061e29;margin-bottom:14px}
+#distance div{height:100%;background:linear-gradient(90deg,#38afaf,#92ffcf)}
+#result #income{border:0;padding:0 0 14px}
+#result #confirm:not([hidden]){display:flex;gap:10px}
+#yes{background:#ffbb52;color:#162733;border:0}
+#result #again{background:#ffe7b5}
+#result #switch,#result #orbit{background:#8ceee4;border:0}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+#garage{height:44px}
+@media(max-aspect-ratio:4/5){
+ #menu .brand{top:max(6%,env(safe-area-inset-top));width:86%;text-align:center}
+ #menu h1{font-size:min(19vw,10vh);margin:2vh 0 0}
+ #menu #rule{font-size:13px;margin:1.8vh 0 0}
+ #menu .actions{left:5%;bottom:21%;width:90%;gap:8px}
+ #menu .actions button{flex:1;font-size:15px;padding:0 6px;min-width:0!important;height:52px}
+ #menu nav{left:5%;width:90%;bottom:max(6%,env(safe-area-inset-bottom));gap:6px}
+ #menu nav button{padding:0 4px;text-align:center;height:clamp(56px,10vh,80px)}
+ #menu nav b{font-size:9px;letter-spacing:0}
+ #menu nav span{font-size:13px}
+}
+@media(max-height:540px){
+ #menu .brand{top:4%}#menu h1{font-size:14vh;margin:1.5vh 0}
+ #menu #rule{font-size:12px;margin:5px 0}
+ #menu .actions{bottom:26%;gap:8px}
+ #menu nav{bottom:4%}
+ #menu .actions button{font-size:14px;height:44px;padding:0 16px;min-width:0!important}
+ #result{padding:10px 15px}#result button{height:44px}
+}
+@media(max-width:760px) and (min-height:770px){
+ #result{top:31%;transform:translateX(-50%);max-height:66dvh;padding:17px}
+}
+@media(min-aspect-ratio:4/5) and (max-width:740px){
+ #menu .actions{gap:6px}
+ #menu .actions button{padding:0 12px;min-width:0!important;font-size:14px}
+}
+</style>
+<canvas></canvas>
+<main id="menu">
+  <div class="brand"><small id="chapter"></small><h1>EPOCH<i>ROAD</i></h1><p id="rule"></p></div>
+  <div class="actions"><button id="play">Играть ▶</button><button id="shop">Гараж</button></div>
+  <nav aria-label="Выбор эпохи">
+    <button><b></b><span>Эра пара</span></button>
+    <button><b></b><span>RIFT GT</span></button>
+    <button><b></b><span>НЛО</span></button>
+  </nav>
+</main>
+<header><section><strong>EPOCH ROAD</strong><small>01 / ЭРА ПАРА</small></section><output>0 м</output><button id="reset" aria-label="Сначала">↻</button></header>
+
+<div id="panel"><div id="stats"><b id="fuel"></b><b>⚑ 330 м</b></div><div id="track"><div id="coal"></div></div></div>
+
+<button id="garage">Гараж</button><div id="signal"></div>
+<section id="result" hidden aria-label="Гараж">
+  <div id="account"><small>ГАРАЖ / 01</small><b id="balance"></b></div>
+  <h2></h2><p id="details"></p>
+  <div id="distance"><div></div></div><div id="income"><label>За дистанцию</label><b id="reward"></b></div>
+  <div id="part">
+    <div class="item"><b>Угольный бункер</b><em>+40%</em></div>
+    <p>Запас угля на старте · 100 → 140</p>
+    <button id="buy"></button>
+    <div id="confirm" hidden><button id="cancel">Отмена</button><button id="yes">Купить · 200</button></div>
+  </div>
+  <button id="orbit" hidden></button><button id="switch" hidden></button><button id="again">На старт →</button>
+<button id="home">← Главное меню</button></section>
+<footer><button id="brake">◀ &nbsp; ТОРМОЗ</button><button id="boost" hidden>BOOST</button><button id="gas">ГАЗ &nbsp; ▶</button></footer>
+<button id="skip" hidden>Пропустить →</button><script type="module" src="game.mjs"></script>
+</html>
